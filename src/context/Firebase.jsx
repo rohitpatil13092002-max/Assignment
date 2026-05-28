@@ -46,7 +46,7 @@ export const FirebaseProvider = (props) => {
   const isLoggedin = user ? true : false;
 
   //
-  const handleCreateProducts = async (pname, price, pid, image) => {
+  const handleCreateProducts = async (pname, price, pid, image, offer) => {
     try {
       // Validation
       if (!pname || !price || !pid || !image) {
@@ -59,6 +59,7 @@ export const FirebaseProvider = (props) => {
         price: Number(price),
         pid,
         image,
+        offer,
 
         // User Info
         userId: user.uid,

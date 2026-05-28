@@ -1,136 +1,277 @@
-import { useEffect, useState } from "react";
-
-import { useFirebase } from "../context/Firebase";
+import React from "react";
 
 import { useDispatch, useSelector } from "react-redux";
+
+import products from "../data/products";
 
 import {
   addToCart,
   increaseQuantity,
   decreaseQuantity,
-  removeFromCart,
 } from "../features/cart/cartSlice";
 
-const Home = () => {
-  const firebase = useFirebase();
-
+const ProductList = () => {
   const dispatch = useDispatch();
 
-  const cart = useSelector((state) => state.cart.cartItems);
+  const { cartItems, totalAmount } = useSelector((state) => state.cart);
 
-  const [products, setProducts] = useState([]);
+  const getItemQuantity = (id) => {
+    const item = cartItems.find((product) => product.id === id);
 
-  useEffect(() => {
-    firebase.listAllProducts().then((snapshot) => {
-      const productData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-
-      setProducts(productData);
-    });
-  }, []);
-
-  // Billing
-  const subtotal = cart.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0,
-  );
-
-  const savings = subtotal > 1000 ? subtotal * 0.1 : 0;
-
-  const finalTotal = subtotal - savings;
+    return item ? item.quantity : 0;
+  };
 
   return (
-    <div className="container mt-4">
-      <h2>Products</h2>
+    <div
+      style={{
+        backgroundColor: "#f5f5f5",
+        minHeight: "100vh",
+        padding: "30px",
+        fontFamily: "Arial",
+      }}
+    >
+      {/* HEADER */}
 
-      {/* Product List */}
-      <div className="row">
+      <h1
+        style={{
+          textAlign: "center",
+          marginBottom: "40px",
+          color: "#333",
+        }}
+      >
+        Grocery Store Offers
+      </h1>
+
+      {/* PRODUCTS */}
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+          gap: "25px",
+        }}
+      >
         {products.map((product) => (
-          <div key={product.id} className="col-md-4 mb-4">
-            <div className="card p-3 shadow">
-              <img
-                src={product.image}
-                alt={product.pname}
-                height="200"
+          <div
+            key={product.id}
+            style={{
+              backgroundColor: "#fff",
+              borderRadius: "15px",
+              padding: "20px",
+              boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+              transition: "0.3s",
+            }}
+          >
+            {/* IMAGE */}
+
+            <img
+              src={product.image}
+              alt={product.name}
+              style={{
+                width: "100%",
+                height: "200px",
+                objectFit: "cover",
+                borderRadius: "10px",
+              }}
+            />
+
+            {/* PRODUCT NAME */}
+
+            <h2
+              style={{
+                marginTop: "15px",
+                color: "#222",
+              }}
+            >
+              {product.name}
+            </h2>
+
+            {/* PRICE */}
+
+            <h3
+              style={{
+                color: "#666",
+              }}
+            >
+              ₹{product.price}
+            </h3>
+
+            {/* OFFERS */}
+
+            {product.offer === "BUY1GET1" && (
+              <p
                 style={{
-                  objectFit: "cover",
+                  color: "green",
+                  fontWeight: "bold",
                 }}
-              />
-
-              <h4 className="mt-2">{product.pname}</h4>
-
-              <p>₹ {product.price}</p>
-
-              <button
-                className="btn btn-primary"
-                onClick={() => dispatch(addToCart(product))}
               >
-                Add To Cart
-              </button>
-            </div>
+                Buy 1 Get 1 Free
+              </p>
+            )}
+
+            {product.offer === "HALF_PRICE_WITH_SOUP" && (
+              <p
+                style={{
+                  color: "orange",
+                  fontWeight: "bold",
+                }}
+              >
+                Buy Soup → Bread Half Price
+              </p>
+            )}
+
+            {product.offer === "THIRD_OFF" && (
+              <p
+                style={{
+                  color: "blue",
+                  fontWeight: "bold",
+                }}
+              >
+                33% OFF
+              </p>
+            )}
+
+            {/* BUTTON */}
+
+            <button
+              onClick={() => dispatch(addToCart(product))}
+              style={{
+                width: "100%",
+                padding: "12px",
+                backgroundColor: "#222",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                marginTop: "10px",
+                fontSize: "16px",
+              }}
+            >
+              Add To Cart
+            </button>
+
+            {/* QUANTITY */}
+
+            <p
+              style={{
+                marginTop: "10px",
+                textAlign: "center",
+              }}
+            >
+              Quantity: {getItemQuantity(product.id)}
+            </p>
           </div>
         ))}
       </div>
 
-      {/* Cart */}
-      <div className="mt-5">
-        <h2>Cart</h2>
+      {/* CART SECTION */}
 
-        {cart.length === 0 ? (
-          <p>No items in cart</p>
+      <div
+        style={{
+          marginTop: "50px",
+          backgroundColor: "#fff",
+          padding: "20px",
+          borderRadius: "15px",
+          boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+        }}
+      >
+        <h2
+          style={{
+            marginBottom: "20px",
+          }}
+        >
+          Cart Items
+        </h2>
+
+        {cartItems.length === 0 ? (
+          <h3>Cart is Empty</h3>
         ) : (
-          cart.map((item) => (
-            <div key={item.id} className="border p-3 mb-2">
-              <h5>{item.pname}</h5>
+          cartItems.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderBottom: "1px solid #ddd",
+                padding: "15px 0",
+              }}
+            >
+              {/* LEFT */}
 
-              <p>₹ {item.price}</p>
-
-              <p>
-                Quantity:
-                {item.quantity}
-              </p>
-
-              <button
-                className="btn btn-success me-2"
-                onClick={() => dispatch(increaseQuantity(item.id))}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "15px",
+                }}
               >
-                +
-              </button>
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  style={{
+                    width: "80px",
+                    height: "80px",
+                    objectFit: "cover",
+                    borderRadius: "10px",
+                  }}
+                />
 
-              <button
-                className="btn btn-warning me-2"
-                onClick={() => dispatch(decreaseQuantity(item.id))}
-              >
-                -
-              </button>
+                <div>
+                  <h3>{item.name}</h3>
+                  <p>₹{item.price}</p>
+                </div>
+              </div>
 
-              <button
-                className="btn btn-danger"
-                onClick={() => dispatch(removeFromCart(item.id))}
+              {/* RIGHT */}
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
               >
-                Remove
-              </button>
+                <button
+                  onClick={() => dispatch(decreaseQuantity(item.id))}
+                  style={{
+                    padding: "8px 12px",
+                    cursor: "pointer",
+                  }}
+                >
+                  -
+                </button>
+
+                <span>{item.quantity}</span>
+
+                <button
+                  onClick={() => dispatch(increaseQuantity(item.id))}
+                  style={{
+                    padding: "8px 12px",
+                    cursor: "pointer",
+                  }}
+                >
+                  +
+                </button>
+              </div>
             </div>
           ))
         )}
-      </div>
 
-      {/* Billing */}
-      <div className="card p-4 mt-5 shadow">
-        <h2>Billing Summary</h2>
+        {/* TOTAL */}
 
-        <p>Subtotal: ₹ {subtotal.toFixed(2)}</p>
-
-        <p>Savings: ₹ {savings.toFixed(2)}</p>
-
-        {savings > 0 && <p className="text-success">10% Discount Applied</p>}
-
-        <h4>Final Total: ₹ {finalTotal.toFixed(2)}</h4>
+        <h1
+          style={{
+            textAlign: "right",
+            marginTop: "20px",
+            color: "#222",
+          }}
+        >
+          Total: ₹{totalAmount}
+        </h1>
       </div>
     </div>
   );
 };
 
-export default Home;
+export default ProductList;
